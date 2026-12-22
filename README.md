@@ -32,7 +32,7 @@ Add `?at=` to the address: `title`, `corridor`, `offer`, `lesson`, `dream`, `beh
 The source art and Blender files (about 3 GB) are not in this repository. The game does not need them, only rebuilding the models does.
 
 ## Deploy
-A static site: build command `npm run build`, output folder `dist`. `vercel.json` sets this up for Vercel. A first visit downloads about 80 MB, so check your host's monthly traffic limit.
+A static site: build command `npm run build`, output folder `dist`. `vercel.json` sets this up for Vercel. The browser loads about 40 MB before the title and about 80 MB over a full play, so check your host's monthly traffic limit.
 
 ## Credits
 MakeHuman/MPFB assets (CC0), Microsoft Rocketbox motion capture (MIT), Poly Haven textures and lighting (CC0), three.js, postprocessing, n8ao, Rapier. Voices, music and crowd sounds generated with Topview.

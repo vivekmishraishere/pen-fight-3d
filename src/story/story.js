@@ -67,7 +67,7 @@ export class Story {
   async title() {
     this.g.cam.keyGain = 1; const { ui, cam, world, audio } = this.g; this.flags = { chem: 0, no: 0 }; this._bars = false; ui.letterbox(false, { ms: 0 }); world.setZone('corridor'); world.setMood('day'); this.hush(); const P = this.P; this.standCorridor(); for (const c of this.watch) if (c.root.position.z > 6.5) c.root.visible = false; P.style(this.g.state); P.root.visible = true; P.place(6.2, 0, 8.2, 0).play('idle_stand', { fade: 0 }); P.mood({ smile: .25 }); P.blush(0); P.lookAt(null);
     audio.ambience('corridor'); audio.music('title'); ui.fade(0, 1600); cam.play({ keys: [{ p: [6.75, 1.3, 11.4], l: [5.55, 1.3, 6.5], fov: 34 }, { p: [5.7, 1.5, 10.9], l: [5.75, 1.38, 6.5], fov: 32 }], dur: 26, ease: easeInOut, focus: P, range: 1.6 });
-    await new Promise(r => ui.title({ onStart: r })); audio.unlock(); await this.language();
+    await new Promise(r => ui.title({ onStart: r })); audio.unlock(); void this.g.cast.ready; await this.language();
   }
   /** Asked in both languages, on screen and out loud. */
   async language() {
@@ -279,7 +279,7 @@ export class Story {
   }
 
   async eleven() { // the only guest nobody invited lives here
-    const g = this.g, { ui, cam, e, audio, cast } = g, P = this.P, R = this.c('rhea'), F = this.c('papa'); if (!F) return; if (!this._night || !P.root.visible) { await this.terraceSet(); this.guests(true); this.tAt('player', 'dance_a', 'dance_shy'); this.tAt('rhea', 'dance_b', 'dance_girl'); this.tAt('ishaan', 'food', 'cheer_a'); ui.fade(0, 500); }
+    await this.g.loadTerrace(); const g = this.g, { ui, cam, e, audio, cast } = g, P = this.P, R = this.c('rhea'), F = this.c('papa'); if (!F) return; if (!this._night || !P.root.visible) { await this.terraceSet(); this.guests(true); this.tAt('player', 'dance_a', 'dance_shy'); this.tAt('rhea', 'dance_b', 'dance_girl'); this.tAt('ishaan', 'food', 'cheer_a'); ui.fade(0, 500); }
     audio.music(null, { fade: .1 }); audio.play('door', { gain: .8 }); audio.play('subhit', { gain: .5 }); this.c('kabir') && this.tAt('kabir', 'friends_4', 'idle_stand'); this.tAt('papa', 'entrance', 'idle_stand'); F.mood({ brow_down: .35 }); for (const c of cast.list) if (c !== F && c.root.visible) { c.lookAt(F); c.mood({ brow_up: .9, mouth_open: .25 }); c.play(cast.idle(c), { fade: .15 }); }
     const f = F.root.position; this.bars(true); cam.play({ keys: [{ p: [f.x - .4, .5, f.z - 2.5], l: [f.x, 1.25, f.z], fov: 40, roll: -4 }, { p: [f.x - .15, 1.15, f.z - 1.75], l: [f.x, 1.5, f.z], fov: 32 }], dur: 3.6, ease: easeInOut, focus: F, range: 1.4 }); await ui.chapter(this.t('Gyarah baje', 'Eleven o\'clock'), ''); await this.line('q1', { look: null, mood: { brow_down: .4 } }); this.bars(false);
     this.shotOn('ishaan', { a: .25, d: 1.05 }, { d: .98 }, 5); await this.line('q2', { look: 'papa', mood: { brow_up: .9 } }); await this.cutTo(() => { const s = g.terrace.spots; this.tAt('player', s.player, 'idle_stand'); this.tAt('rhea', { position: s.player.position.clone().add(new THREE.Vector3(.75, 0, -.45)), rotationY: -.9 }, 'shy_idle_f'); this.tAt('papa', { position: s.rhea.position.clone().add(new THREE.Vector3(-.15, 0, .2)), rotationY: Math.PI / 2 }, 'idle_stand'); P.lookAt(F); F.lookAt(P); R.lookAt(F); P.mood({ brow_up: .8 }); R.mood({ brow_up: .7 }); }, 160);

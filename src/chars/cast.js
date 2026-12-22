@@ -16,9 +16,12 @@ export class Cast {
   async load(first, rest, onProgress = () => {}) {
     const L = this.L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); let n = 0; const tick = () => onProgress(++n / (first.length + 1));
     const [an, meta] = await Promise.all([L.loadAsync('/models/anims.glb'), fetch('/models/anims.json').then(r => r.json()).catch(() => ({}))]); tick(); const clips = new Map(an.animations.map(a => [a.name, a])); clips.scene = an.scene; this.clips = clips; this.meta = meta.clips ?? meta;
-    await Promise.all(first.map(id => this._one(id).then(tick))); this.prefit(); this.complete = false;
-    this.ready = (async () => { const q = [...rest]; await Promise.all([0, 1, 2].map(async () => { while (q.length) await this._one(q.shift(), true); })); this.complete = true; this.prefit(); })(); return this;
+    await Promise.all(first.map(id => this._one(id).then(tick))); this.prefit(); this.complete = false; this._rest = rest; return this;
   }
+  /** The rest of the class. Starts loading when first asked for (Begin on the title), so a visitor who only looks at the title does not pay for everyone. */
+  get ready() { return this._ready ??= (async () => { const q = [...(this._rest ?? [])]; await Promise.all([0, 1, 2].map(async () => { while (q.length) await this._one(q.shift(), true); })); this.complete = true; this.prefit(); })(); }
+  /** One person who appears late in the story. */
+  extra(id) { return (this._extra ??= {})[id] ??= this.all[id] ? Promise.resolve() : this._one(id, true).then(() => this.prefit()); }
   async _one(id, late) {
     try { const g = await this.L.loadAsync(`/models/characters/${id}.glb`), c = new Character(id, g, this.clips, this.meta); c.female = FEMALE.has(id); c.root.visible = false; this.all[id] = c; this.group.add(c.root); if (id !== 'player') { const h = c.parts('hair_').find(k => k !== 'hair_beard'); c.style({ hairColor: 'black' }); void h; }
       if (late && this.warm) await this.warm(c); } catch (e) { console.warn('character missing', id, e.message); }

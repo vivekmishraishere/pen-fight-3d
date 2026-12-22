@@ -19,7 +19,7 @@ ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) return pend[m.id]?
 const cmd = (method, params = {}) => new Promise(r => { pend[++id] = r; ws.send(JSON.stringify({ id, method, params })) });
 const ev = async x => { const r = await cmd('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true, userGesture: true }); return r.result?.exceptionDetails ? 'ERR ' + r.result.exceptionDetails.exception?.description : r.result?.result?.value };
 const shot = async f => writeFileSync(f, Buffer.from((await cmd('Page.captureScreenshot', { format: f.endsWith('.jpg') ? 'jpeg' : 'png' })).result.data, 'base64'));
-await cmd('Runtime.enable'); await cmd('Page.enable'); await cmd('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: +opt('dpr', 1), mobile: false }); await cmd('Page.navigate', { url });
+await cmd('Runtime.enable'); await cmd('Page.enable'); await cmd('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: +opt('dpr', 1), mobile: false }); if (opt('mbps')) { await cmd('Network.enable'); await cmd('Network.emulateNetworkConditions', { offline: false, latency: 40, downloadThroughput: +opt('mbps') * 125000, uploadThroughput: 1e6 }); } await cmd('Page.navigate', { url });
 const sleep = ms => new Promise(r => setTimeout(r, ms)); const ready = opt('ready'); await sleep(400);
 if (ready) while (!(await ev(`!!(${ready})`))) await sleep(200); await sleep(+opt('wait', 1000));
 for (const x of evals) console.log('eval>', JSON.stringify(await ev(x)));
