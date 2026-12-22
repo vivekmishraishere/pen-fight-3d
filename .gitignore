@@ -1,0 +1,9 @@
+node_modules
+dist
+# source art and Blender files (about 3 GB), only needed to rebuild the models
+assets-src
+**/out/
+.DS_Store
+*.log
+.env*
+.vercel
