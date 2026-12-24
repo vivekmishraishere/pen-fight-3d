@@ -20,7 +20,8 @@ g.preloadVoices = () => fetch('/audio/manifest.json').then(r => r.json()).then(m
   const [world, , track] = await Promise.all([loadWorld(e.renderer, { onProgress: p => { pr.w = p; up(); } }), cast.load(first, rest, p => { pr.c = p; up(); }), fetch('/models/pen_spin_track.json').then(r => r.json()).catch(() => null)]); g.penTrack = track?.position ? track : null; g.world = world; world.setQuality?.(e.quality); e.scene.add(world.group); if (world.environment) e.scene.environment = world.environment; if (world.background) e.scene.background = world.background; e.onUpdate(dt => world.update(dt, e.camera));
   const story = g.story = new Story(g); cast.get('player')?.style(g.state); cam.cut([6.6, 1.4, 11.4], [6.2, 1.3, 7], 34); for (const c of cast.list) c.root.visible = true; e.renderer.compile(e.scene, e.camera); for (const c of cast.list) c.root.visible = false;
   ui.loading(1, 'Ready'); e.start(); await e.wait(.3, true); if (q.has('auto')) autoplay(q.get('auto'));
-  window.__ready = true; ui.pausable = true; if (q.get('at')) g.preloadVoices(); await story.run(q.get('at') || 'title', { quick: q.has('quick') });
+  window.__ready = true; ui.pausable = true; if (q.get('at')) g.preloadVoices(); if (q.has('room')) await (await import('./net/online.js')).playOnline(g, story, q.get('room'));
+  else await story.run(q.get('at') || 'title', { quick: q.has('quick') });
 })().catch(err => { console.error(err); ui.loading(1, 'Something went wrong while loading. Please refresh the page.', { stay: true }); });
 
 // Test bot: ?auto=yes,no,... answers choices in that order (then always the first option) and plays its own flicks.
