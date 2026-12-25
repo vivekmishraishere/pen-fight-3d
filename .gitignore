@@ -7,3 +7,4 @@ assets-src
 *.log
 .env*
 .vercel
+.wrangler
